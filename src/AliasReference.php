@@ -35,7 +35,6 @@ final class AliasReference implements ReferenceInterface
      *
      * @return self An instance of reference.
      *
-     * @psalm-suppress MoreSpecificImplementedParamType, DocblockTypeContradiction
      */
     public static function to(mixed $id): self
     {
