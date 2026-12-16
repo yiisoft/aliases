@@ -2,7 +2,7 @@
 
 ## 3.1.2 under development
 
-- Chg #99: Replace Psalm with PHPStan (@dyaskur)
+- Chg #99: Replace Psalm with PHPStan (@dyaskur, @vjik)
 - Bug #87: Fix PHPDoc tags `@see` (@mspirkov)
 - Enh #89: Explicitly import functions in "use" section (@mspirkov)
 - Enh #90: Remove unnecessary files from Composer package (@mspirkov)
