@@ -1,12 +1,12 @@
 # Yii Aliases Change Log
 
-## 3.1.2 under development
+## 3.1.2 December 16, 2026
 
-- Enh #100: Add PHP 8.6 support (@dyaskur)
 - Chg #99: Replace Psalm with PHPStan (@dyaskur, @vjik)
-- Bug #87: Fix PHPDoc tags `@see` (@mspirkov)
+- Enh #100: Add PHP 8.6 support (@dyaskur)
 - Enh #89: Explicitly import functions in "use" section (@mspirkov)
 - Enh #90: Remove unnecessary files from Composer package (@mspirkov)
+- Bug #87: Fix PHPDoc tags `@see` (@mspirkov)
 
 ## 3.1.1 December 04, 2025
 
