@@ -14,13 +14,12 @@ use function strlen;
 final class Aliases
 {
     /**
-     * @var array
-     * @psalm-var array<string, string|array<string, string>>
+     * @var array<string, string|array<string, string>>
      */
     private array $aliases = [];
 
     /**
-     * @psalm-param array<string, string> $config
+     * @param array<string, string> $config
      *
      * @throws InvalidArgumentException If `$path` is an invalid alias.
      *
@@ -67,7 +66,7 @@ final class Aliases
             $alias = '@' . $alias;
         }
         $pos = strpos($alias, '/');
-        /** @psalm-var string $root */
+        /** @var string $root */
         $root = $pos === false ? $alias : substr($alias, 0, $pos);
 
         $path = rtrim($path, '\\/');
@@ -185,7 +184,7 @@ final class Aliases
     /**
      * Returns all path aliases translated into an actual paths.
      *
-     * @return array Actual paths indexed by alias name.
+     * @return array<string, string> Actual paths indexed by alias name.
      */
     public function getAll(): array
     {

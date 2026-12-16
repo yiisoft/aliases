@@ -12,7 +12,6 @@
 [![Code Coverage](https://codecov.io/gh/yiisoft/aliases/branch/master/graph/badge.svg)](https://codecov.io/gh/yiisoft/aliases)
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https://badge-api.stryker-mutator.io/github.com/yiisoft/aliases/master)](https://dashboard.stryker-mutator.io/reports/github.com/yiisoft/aliases/master)
 [![Static analysis](https://github.com/yiisoft/aliases/actions/workflows/static.yml/badge.svg?branch=master)](https://github.com/yiisoft/aliases/actions/workflows/static.yml?query=branch%3Amaster)
-[![type-coverage](https://shepherd.dev/github/yiisoft/aliases/coverage.svg)](https://shepherd.dev/github/yiisoft/aliases)
 
 The package aim is to store path aliases, i.e. short name representing a long path (a file path, a URL, etc.).
 Path alias value may have another value as its part. For example, `@vendor` may store path to `vendor` directory
