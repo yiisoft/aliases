@@ -2,7 +2,6 @@
 
 ## 3.1.2 under development
 
-- Chg #99: Replace Psalm with PHPStan (@dyaskur)
 - Enh #100: Add PHP 8.6 support (@dyaskur)
 - Chg #99: Replace Psalm with PHPStan (@dyaskur, @vjik)
 - Bug #87: Fix PHPDoc tags `@see` (@mspirkov)
