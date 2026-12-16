@@ -31,14 +31,15 @@ final class AliasReference implements ReferenceInterface
     /**
      * Creates a new alias reference.
      *
-     * @param string $id The alias to be resolved.
+     * @param string $id The alias to be resolved. Must be a string.
+     *
+     * @throws InvalidArgumentException If `$id` is not a string.
      *
      * @return self An instance of reference.
-     *
      */
     public static function to(mixed $id): self
     {
-        if (!is_string($id)) {
+        if (!is_string($id)) { // @phpstan-ignore function.alreadyNarrowedType (The check validates a mixed value at runtime)
             throw new InvalidArgumentException('Alias must be a string.');
         }
         return new self($id);
