@@ -6,10 +6,17 @@ namespace Yiisoft\Aliases;
 
 use InvalidArgumentException;
 
+use function array_filter;
 use function array_key_exists;
+use function array_slice;
+use function count;
+use function explode;
+use function implode;
 use function is_array;
 use function is_string;
+use function max;
 use function strlen;
+use function substr_count;
 
 final class Aliases
 {
@@ -17,6 +24,11 @@ final class Aliases
      * @var array<string, string|array<string, string>>
      */
     private array $aliases = [];
+
+    /**
+     * @var int Number of parts separated by "/" in the longest registered alias.
+     */
+    private int $maxAliasParts = 0;
 
     /**
      * @param array<string, string> $config
@@ -68,6 +80,8 @@ final class Aliases
         $pos = strpos($alias, '/');
         /** @var string $root */
         $root = $pos === false ? $alias : substr($alias, 0, $pos);
+
+        $this->maxAliasParts = max($this->maxAliasParts, substr_count($alias, '/') + 1);
 
         $path = rtrim($path, '\\/');
         if (!array_key_exists($root, $this->aliases)) {
@@ -138,7 +152,7 @@ final class Aliases
      *
      * @param string $alias The alias to be translated.
      *
-     * @throws InvalidArgumentException If the root alias is not previously registered.
+     * @throws InvalidArgumentException If the root alias is not previously registered or a circular reference is detected.
      *
      * @return string The path corresponding to the alias.
      *
@@ -146,22 +160,7 @@ final class Aliases
      */
     public function get(string $alias): string
     {
-        if (!$this->isAlias($alias)) {
-            return $alias;
-        }
-
-        $foundAlias = $this->findAlias($alias);
-
-        if ($foundAlias === null) {
-            throw new InvalidArgumentException("Invalid path alias: $alias");
-        }
-
-        $foundSubAlias = $this->findAlias($foundAlias);
-        if ($foundSubAlias === null) {
-            return $foundAlias;
-        }
-
-        return $this->get($foundSubAlias);
+        return $this->resolve($alias, []);
     }
 
     /**
@@ -169,7 +168,7 @@ final class Aliases
      *
      * @param string[] $aliases Aliases to be translated.
      *
-     * @throws InvalidArgumentException If the root alias was not previously registered.
+     * @throws InvalidArgumentException If the root alias was not previously registered or a circular reference is detected.
      *
      * @return string[] The paths corresponding to the aliases.
      */
@@ -183,6 +182,8 @@ final class Aliases
 
     /**
      * Returns all path aliases translated into an actual paths.
+     *
+     * @throws InvalidArgumentException If a circular reference is detected.
      *
      * @return array<string, string> Actual paths indexed by alias name.
      */
@@ -202,12 +203,40 @@ final class Aliases
         return $result;
     }
 
-    private function findAlias(string $alias): ?string
+    /**
+     * @param array<string, int> $visited See {@see Aliases::checkCircularReference()}.
+     */
+    private function resolve(string $alias, array $visited): string
+    {
+        if (!$this->isAlias($alias)) {
+            return $alias;
+        }
+
+        $foundAlias = $this->findAlias($alias, $visited);
+
+        if ($foundAlias === null) {
+            throw new InvalidArgumentException("Invalid path alias: $alias");
+        }
+
+        $foundSubAlias = $this->findAlias($foundAlias, $visited);
+        if ($foundSubAlias === null) {
+            return $foundAlias;
+        }
+
+        return $this->resolve($foundSubAlias, $visited);
+    }
+
+    /**
+     * @param array<string, int> $visited See {@see Aliases::checkCircularReference()}.
+     */
+    private function findAlias(string $alias, array &$visited): ?string
     {
         $pos = strpos($alias, '/');
         $root = $pos === false ? $alias : substr($alias, 0, $pos);
 
         if (array_key_exists($root, $this->aliases)) {
+            $this->checkCircularReference($alias, $visited);
+
             if (is_string($this->aliases[$root])) {
                 return $pos === false ? $this->aliases[$root] : $this->aliases[$root] . substr($alias, $pos);
             }
@@ -220,6 +249,33 @@ final class Aliases
         }
 
         return null;
+    }
+
+    /**
+     * Checks that resolving does not return to the state it has already been in.
+     *
+     * Only the first {@see Aliases::$maxAliasParts} parts of a path affect which registered alias is applied to it. So
+     * if they are the same again, and the path has not been shorter in between, the same replacements will repeat
+     * forever. Comparing whole paths is not enough, because with `@a` => `@a/b` the path is different every time.
+     *
+     * @param array<string, int> $visited Number of parts in the paths being resolved, indexed by the first parts of
+     * these paths.
+     *
+     * @throws InvalidArgumentException If a circular reference is detected.
+     */
+    private function checkCircularReference(string $path, array &$visited): void
+    {
+        $parts = explode('/', $path);
+        $count = count($parts);
+        $firstParts = implode('/', array_slice($parts, 0, $this->maxAliasParts));
+
+        $visited = array_filter($visited, static fn(int $visitedCount): bool => $visitedCount <= $count);
+
+        if (isset($visited[$firstParts])) {
+            throw new InvalidArgumentException("Circular reference to path alias \"$firstParts\" detected.");
+        }
+
+        $visited[$firstParts] = $count;
     }
 
     private function isAlias(string $alias): bool

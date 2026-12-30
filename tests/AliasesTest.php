@@ -173,6 +173,108 @@ final class AliasesTest extends TestCase
         $this->assertEquals($expected, $aliases->getAll());
     }
 
+    public static function dataCircularReference(): array
+    {
+        return [
+            'itself' => [
+                'Circular reference to path alias "@a" detected.',
+                ['@a' => '@a'],
+                '@a',
+            ],
+            'itself, path inside alias' => [
+                'Circular reference to path alias "@a" detected.',
+                ['@a' => '@a'],
+                '@a/file',
+            ],
+            'path inside itself' => [
+                'Circular reference to path alias "@a" detected.',
+                ['@a' => '@a/b'],
+                '@a',
+            ],
+            'path inside itself, path inside alias' => [
+                'Circular reference to path alias "@a" detected.',
+                ['@a' => '@a/b'],
+                '@a/file',
+            ],
+            'two aliases' => [
+                'Circular reference to path alias "@a" detected.',
+                ['@a' => '@b', '@b' => '@a'],
+                '@a',
+            ],
+            'three aliases' => [
+                'Circular reference to path alias "@b" detected.',
+                ['@a' => '@b', '@b' => '@c/d', '@c' => '@a'],
+                '@b',
+            ],
+            'alias that leads to circular one' => [
+                'Circular reference to path alias "@a" detected.',
+                ['@start' => '@a/file', '@a' => '@b', '@b' => '@a'],
+                '@start',
+            ],
+            'composite alias' => [
+                'Circular reference to path alias "@c/file" detected.',
+                ['@a' => '/a', '@a/b' => '@c', '@c' => '@a/b'],
+                '@a/b/file',
+            ],
+        ];
+    }
+
+    #[DataProvider('dataCircularReference')]
+    public function testCircularReference(string $expectedMessage, array $config, string $alias): void
+    {
+        $aliases = new Aliases($config);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+        $aliases->get($alias);
+    }
+
+    public function testCircularReferenceInGetAll(): void
+    {
+        $aliases = new Aliases([
+            '@a' => '@b',
+            '@b' => '@a',
+        ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Circular reference to path alias "@b" detected.');
+        $aliases->getAll();
+    }
+
+    public static function dataSameAliasTwiceWithoutCircularReference(): array
+    {
+        return [
+            'more specific alias replaces the rest' => [
+                '/www/build',
+                ['@assets' => '@public', '@public' => '/www', '@public/js' => '@assets/build'],
+                '@assets/js',
+            ],
+            'more specific alias keeps the same ending' => [
+                '/www/build/js',
+                ['@assets' => '@public', '@public' => '/www', '@public/js' => '@assets/build/js'],
+                '@assets/js',
+            ],
+            'alias inside itself is registered separately' => [
+                '/www/file',
+                ['@a' => '@a/b', '@a/b' => '/www'],
+                '@a/file',
+            ],
+            'alias inside itself is registered separately through another alias' => [
+                '/www',
+                ['@assets' => '@public', '@public' => '@assets/js', '@public/js' => '/www'],
+                '@assets',
+            ],
+        ];
+    }
+
+    #[DataProvider('dataSameAliasTwiceWithoutCircularReference')]
+    public function testSameAliasTwiceWithoutCircularReference(string $expected, array $config, string $alias): void
+    {
+        $aliases = new Aliases($config);
+
+        $this->assertSame($expected, $aliases->get($alias));
+    }
+
     public static function dataGetArray(): array
     {
         return [
