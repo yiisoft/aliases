@@ -2,7 +2,7 @@
 
 ## 3.1.3 under development
 
-- no changes in this release.
+- Enh #62: Throw an exception on circular references when resolving an alias (@alizoj)
 
 ## 3.1.2 December 16, 2026
 
